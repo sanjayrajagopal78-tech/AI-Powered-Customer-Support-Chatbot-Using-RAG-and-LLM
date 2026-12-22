@@ -6,7 +6,7 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 BASE = Path(__file__).parent
-MODEL = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 ORDERS = json.loads((BASE / "orders.json").read_text(encoding="utf-8"))
 FAQ = (BASE / "faq.md").read_text(encoding="utf-8")
 app = FastAPI()
