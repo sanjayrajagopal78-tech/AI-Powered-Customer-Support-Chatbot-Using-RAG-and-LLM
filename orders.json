@@ -1,0 +1,52 @@
+{
+ "ORD1001": {
+  "item": "Cotton kurta",
+  "status": "Shipped, arriving in 2 days",
+  "phone_last4": "4821"
+ },
+ "ORD1002": {
+  "item": "Steel water bottle",
+  "status": "Being packed",
+  "phone_last4": "1937"
+ },
+ "ORD1003": {
+  "item": "Wireless earbuds",
+  "status": "Out for delivery",
+  "phone_last4": "7052"
+ },
+ "ORD1004": {
+  "item": "Bedsheet set",
+  "status": "Delivered",
+  "phone_last4": "3318"
+ },
+ "ORD1005": {
+  "item": "Running shoes",
+  "status": "Shipped, arriving in 4 days",
+  "phone_last4": "9604"
+ },
+ "ORD1006": {
+  "item": "Pressure cooker",
+  "status": "Order confirmed",
+  "phone_last4": "2276"
+ },
+ "ORD1007": {
+  "item": "Backpack",
+  "status": "Delivered",
+  "phone_last4": "8143"
+ },
+ "ORD1008": {
+  "item": "Table lamp",
+  "status": "Return picked up",
+  "phone_last4": "5509"
+ },
+ "ORD1009": {
+  "item": "Yoga mat",
+  "status": "Refund started",
+  "phone_last4": "6685"
+ },
+ "ORD1010": {
+  "item": "Mixer grinder",
+  "status": "Delayed, new date in 3 days",
+  "phone_last4": "0472"
+ }
+}
