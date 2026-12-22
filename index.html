@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Help desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#e3e7f6;--card:#fff;--ink:#1b204d;--muted:#5a5f86;--side:#2d3896;--tape:#f4b41a;--soft:#f0f2fb;--line:#dde0f0}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1029;--card:#161a3b;--ink:#eef0ff;--muted:#a9aed6;--side:#252d78;--soft:#232858;--line:#2e3466}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",Verdana,sans-serif;height:100dvh;display:grid;place-items:center;padding:clamp(0px,3vw,28px)}
+.app{width:100%;max-width:980px;height:100%;max-height:780px;min-height:0;display:grid;grid-template:minmax(0,1fr)/300px minmax(0,1fr);background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 24px 60px #1b204d30}
+aside{background:var(--side);color:#fff;padding:32px 24px;border-right:10px solid var(--tape);display:flex;flex-direction:column;gap:24px}
+h1{margin:0;font:700 2.4rem/1.05 "Bricolage Grotesque",sans-serif}
+aside p{margin:0}
+#chips{display:flex;flex-direction:column;gap:8px}
+#chips button{background:#ffffff1a;color:#fff;border:1px solid #ffffff40;font-weight:400;text-align:left;white-space:nowrap}
+#chips button:hover{background:#fff;color:#1b204d}
+.hours{margin-top:auto!important;font-size:.9rem}
+main{display:flex;flex-direction:column;min-height:0;min-width:0}
+#log{flex:1;min-height:0;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:12px}
+#log>*{flex:none}
+.msg{margin:0;padding:12px 16px;border-radius:18px 18px 18px 4px;background:var(--soft);max-width:82%;align-self:flex-start;white-space:pre-wrap;overflow-wrap:anywhere}
+.me{align-self:flex-end;background:var(--side);color:#fff;border-radius:18px 18px 4px 18px}
+.wait{color:var(--muted)}
+.wait::after{content:"…";animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.wait::after{animation:none}}
+.slip{border:2px dashed var(--tape);border-radius:12px;padding:14px 16px;max-width:82%;width:360px}
+.slip strong{display:block;font:700 1.25rem "Bricolage Grotesque",sans-serif}
+.slip span{color:var(--muted)}
+.slip form{padding:0;border:0;flex-direction:column}
+form{display:flex;gap:8px;padding:16px 24px;border-top:1px solid var(--line);margin:0}
+input{min-width:0;padding:13px 16px;font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:12px}
+#q{flex:1}
+button{font:700 1rem "Atkinson Hyperlegible",Verdana,sans-serif;background:var(--tape);color:#1b204d;border:0;border-radius:12px;padding:11px 18px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--tape);outline-offset:2px}
+@media(max-width:720px){
+body{padding:0}
+.app{grid-template:auto minmax(0,1fr)/minmax(0,1fr);max-height:none;border-radius:0}
+aside{padding:16px;gap:12px;border-right:0;border-bottom:6px solid var(--tape)}
+h1{font-size:1.6rem}.intro,.hours{display:none}
+#chips{flex-direction:row;overflow-x:auto}
+#log,form{padding:14px}}
+</style></head><body><div class="app">
+<aside><h1>How can we help?</h1>
+<p class="intro">Ask about an order, delivery, returns or payments.</p>
+<div id="chips"><button>Where is my order?</button><button>How long is delivery?</button><button>Can I return an item?</button><button>How can I pay?</button><button>Talk to a human</button></div>
+<p class="hours">Our team is available Monday to Saturday, 9 am to 6 pm.</p></aside>
+<main>
+<div id="log" aria-live="polite"><p class="msg">Hello! Type your question. To track a parcel, send the order number with the last 4 digits of your phone, like ORD1001 4821.</p></div>
+<form id="f"><input id="q" aria-label="Your message" placeholder="Type your message" maxlength="500" autocomplete="off" required><button id="send">Send</button></form>
+</main></div>
+<script>
+const $=id=>document.getElementById(id),log=$('log'),q=$('q'),send=$('send'),chat=[];
+const down=()=>log.scrollTop=log.scrollHeight;
+function el(tag,text,cls,parent=log){const e=document.createElement(tag);e.textContent=text;e.className=cls||'';parent.append(e);down();return e}
+async function post(url,body){const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw 0;return r.json()}
+function parcel(o){const d=el('div','','slip');el('strong',o.status,'',d);el('span',o.item+', order '+o.id,'',d);down()}
+function ticket(text){const d=el('div','','slip');
+  d.innerHTML='<form><input aria-label="Email or phone number" placeholder="Email or phone number" minlength="6" maxlength="100" required><button>Send to team</button></form>';
+  const f=d.firstChild;down();
+  f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('button');b.disabled=true;
+    try{d.textContent=(await post('/ticket',{text,contact:f.querySelector('input').value})).reply}
+    catch{b.disabled=false;el('p','The ticket was not saved. Please try again.','msg')}}}
+async function ask(text){
+  if(!text||send.disabled)return;el('p',text,'msg me');q.value='';send.disabled=true;const w=el('p','Typing','msg wait');
+  try{const d=await post('/chat',{text,history:chat.slice(-6)});
+    chat.push({role:'user',content:text},{role:'assistant',content:d.reply.slice(0,1000)});
+    if(d.order){w.remove();parcel(d.order)}else{w.textContent=d.reply;w.className='msg'}
+    if(d.handoff)ticket(text)}
+  catch{w.textContent='That message did not go through. Please try again.';w.className='msg'}
+  send.disabled=false;down()}
+$('f').onsubmit=e=>{e.preventDefault();ask(q.value.trim())};
+$('chips').onclick=e=>{if(e.target.tagName==='BUTTON')ask(e.target.textContent)};
+</script></body></html>
